@@ -1,6 +1,6 @@
 {
   "name": "@zhadev/dramabox",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "Unofficial Dramabox multi-provider library and CLI (web + api + downloader)",
   "type": "module",
   "main": "dist/index.cjs",
@@ -32,7 +32,7 @@
     "test:unit": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",
     "test:e2e": "vitest run tests/e2e",
-    "lint": "eslint src tests cli",
+    "lint": "eslint .",
     "format": "prettier --write \"src/**/*.js\" \"tests/**/*.js\"",
     "prepublishOnly": "npm run build && npm test"
   },

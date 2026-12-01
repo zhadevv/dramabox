@@ -3,7 +3,10 @@ import { printResult } from './ui/print.js';
 import { banner, color } from './ui/table.js';
 import { registry } from '../providers/registry.js';
 import { config } from '../core/config.js';
-import pkg from '../../package.json' with { type: 'json' };
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const pkg = require('../../package.json');
 
 const COMMANDS = {
   web: {

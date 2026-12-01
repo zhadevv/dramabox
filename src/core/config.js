@@ -7,6 +7,7 @@ export const config = {
   ],
   webficUrl: 'https://www.webfic.com',
   dramaboxWebUrl: 'https://www.dramaboxdb.com',
+  tokenFallbackUrl: 'https://zhadev-generator.vercel.app/api/dramabox/generate-token',
   vercelTokenUrl: 'https://zhadev-generator.vercel.app/api/dramabox/generate-token',
   proxy: '',
   defaultLanguage: 'in',

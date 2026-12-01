@@ -96,7 +96,7 @@ async function bootstrapHost({ host, language, device, version, proxy, timeout }
 }
 
 async function vercelFallback({ language, device, proxy }) {
-  const url = config.vercelTokenUrl;
+  const url = config.tokenFallbackUrl || config.vercelTokenUrl;
   if (!url) return null;
   const json = await httpJson(url, {
     method: 'POST',

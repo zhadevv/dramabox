@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { color, renderTable } from '../ui/table.js';
 
-export function printResult(result, { flags, argv }) {
+export function printResult(result, { flags }) {
   const json = Boolean(flags.json || flags.j);
   const dumb = Boolean(flags['dumb-json'] || flags.dj);
   const quiet = Boolean(flags.quiet || flags.q);

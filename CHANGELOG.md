@@ -1,26 +1,75 @@
 # Changelog
 
-## 0.0.3 — 2026-12-01
+All notable changes to this project are documented in this file. Format based
+on [Keep a Changelog](https://keepachangelog.com/), and this project adheres
+to [Semantic Versioning](https://semver.org/).
 
-Major refactor from 0.0.2.
+## [0.0.4] — 2026-12-01
+
+### Added
+
+- Workflow CI library: `.github/workflows/ci.yml` (matrix Node 18/20/22,
+  lint, test, build, CLI smoke) and manual `publish.yml` for npm releases.
+- E2E CLI suite (`tests/e2e/cli.test.js`): version, help, list, and live
+  web commands for both providers.
+- Documentation overhaul: informative `README.md` / `README.id.md` with
+  shields and the Dramabox app icon (`assets/dramabox-icon.png`).
+- Support section with QRIS (`assets/qris.png`), PayPal, Solana, USDT, BNB,
+  and Bitcoin donation placeholders.
+- Asset files: app icon extracted from the official APK and QRIS placeholder.
+
+### Fixed
+
+- Root path handling in the token-generator service is documented as not
+  servable on the Vercel backend framework; the `/api` surface remains fully
+  functional.
+
+## [0.0.3] — 2026-12-01
 
 ### Added
 
 - Multi-provider architecture: `DramaboxScraper`, `WebficScraper`,
-  `DramaboxWrapper`, `WebficWrapper`, and `Dramabox` facade.
-- Unified response envelope with timing, cache, pagination, and changelog.
-- Automatic token generation with host rotation, proxy support, and Vercel
-  fallback.
-- `Downloader` with HTTP range chunks, resume via `.part` files, and progress
-  events.
-- CLI `zdb` / `zhadev-dramabox` with modes `web` and `api`, per-provider
-  commands, JSON/table output, save-to-file, and common flags.
+  `DramaboxWrapper`, `WebficWrapper`, and the `Dramabox` facade.
+- Unified response envelope with `requestId`, `timing`, `cache`,
+  `pagination`, and `changelog`.
+- Automatic token generation with sapi host rotation, proxy support, and
+  fallback to the Vercel token API.
+- `Downloader` with HTTP range chunks, `.part` resume, and progress events.
+- CLI `zdb` / `zhadev-dramabox` (web/api modes, per-provider commands,
+  JSON/table output, save-to-file).
 - Multi-language docs (`docs/en`, `docs/id`).
-- Tests: unit (args, response envelope, downloader integration).
+- Tests: unit (args, response envelope) and integration (downloader).
 
 ### Fixed
 
-- Token generation failure (403) now falls back to the Vercel token service
-  instead of failing hard.
-- Gzip/brotli responses are decoded manually, avoiding parse failures.
+- Token generation failure with HTTP 403 now falls back to the Vercel token
+  service instead of failing hard.
+- Gzip/brotli responses are decoded manually to avoid parse failures.
 - Redirects are followed for web scraping.
+
+## [0.0.2] — 2025-09-XX
+
+Initial npm release of the rewritten library.
+
+### Added
+
+- Full rewrite: modular ESM-first architecture.
+- Node native `https` module with a WAF-friendly TLS profile (replaces axios).
+- New endpoints: `getForYou`, `getDubIndo`, `getRandomDrama`,
+  `getComingSoon`, `getPopularSearch`, `getTrending`, `getHomepage`,
+  `getRelatedDramas`, `getEpisodeDetails`, `advancedSearch`,
+  `getDramaDetailV2`.
+- Automatic token generation with device impersonation.
+- Built-in caching, rate limiting, and retries.
+- TypeScript definitions.
+- Deprecated `regexdRequest` (regexd.com no longer resolves).
+
+## [0.0.1] — 2025-08-XX
+
+First release. Simple headerless scraper with basic endpoints:
+
+- `getToken`, `getLatest`, `getVip`, `getDramaDetail`, `getChapters`,
+  `getStreamUrl`, `getDramaList`, `getCategories`, `getBooksByCategory`,
+  `getRecommendedBooks`, `searchDramaIndex`, `searchDrama`,
+  `suggestSearch`, `batchDownload`, `clearCache`, `getCacheStats`,
+  `getConfig`, `ping`.

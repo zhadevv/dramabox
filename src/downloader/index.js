@@ -4,7 +4,6 @@ import { pipeline } from 'node:stream/promises';
 import { request } from 'undici';
 import { config } from '../core/config.js';
 import { downloadError } from '../core/error.js';
-import { logger } from '../core/logger.js';
 
 function httpHeaders(options) {
   return { 'user-agent': config.userAgent, ...(options.headers || {}) };

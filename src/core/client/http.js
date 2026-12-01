@@ -1,4 +1,4 @@
-import { request, ProxyAgent } from 'undici';
+import { request } from 'undici';
 import { HttpsProxyAgent } from 'https-proxy-agent';
 import { SocksProxyAgent } from 'socks-proxy-agent';
 import zlib from 'node:zlib';
