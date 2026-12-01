@@ -1,0 +1,11 @@
+{
+  "success": true,
+  "status": 200,
+  "author": "zhadevv",
+  "data": {
+    "bigList": [{ "id": "41000119953", "bookId": "41000119953", "bookName": "Antara Gengsi dan Kasih Keluarga", "cover": "https://thwztchapter.dramaboxdb.com/data/...", "introduction": "...", "chapterCount": 63, "playCount": 17178, "tagV3s": ["Family Bonds", "Strong Female Lead"], "status": "ongoing" }],
+    "smallData": [{ "id": 1272, "name": "必看好剧", "style": "SMALL_CARD_LIST", "items": [] }]
+  },
+  "error": null,
+  "meta": { "msg": null, "requestId": "req_01hxab99", "timing": { "receivedAt": "2026-12-01T10:00:00.000Z", "processedAt": "2026-12-01T10:00:00.012Z", "durationMs": 12 }, "cache": { "hit": false, "ttlSeconds": 300, "etag": null }, "pagination": { "type": "none" }, "changelog": "https://github.com/zhadevv/dramabox/blob/main/CHANGELOG.md" }
+}

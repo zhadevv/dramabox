@@ -1,0 +1,13 @@
+{
+  "success": true,
+  "status": 200,
+  "author": "zhadevv",
+  "data": {
+    "info": { "id": "41000109100", "bookId": "41000109100", "bookName": "Tempest of Vengeance", "cover": "https://...", "introduction": "...", "chapterCount": 104, "playCount": 3767462 },
+    "chapters": [{ "id": "584224629", "index": 1, "name": "Episode 1", "unlock": true, "mp4": "https://hwvideoseo.dramaboxdb.com/...", "m3u8Url": "https://hwzthls.dramaboxdb.com/..." }],
+    "recommends": [],
+    "sourceBookId": "41000109100"
+  },
+  "error": null,
+  "meta": { "msg": null, "requestId": "req_01hxab99", "timing": { "receivedAt": "2026-12-01T10:00:00.000Z", "processedAt": "2026-12-01T10:00:00.020Z", "durationMs": 20 }, "cache": { "hit": false, "ttlSeconds": 300, "etag": null }, "pagination": { "type": "none" }, "changelog": "https://github.com/zhadevv/dramabox/blob/main/CHANGELOG.md" }
+}

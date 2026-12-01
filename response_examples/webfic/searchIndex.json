@@ -1,0 +1,8 @@
+{
+  "success": true,
+  "status": 200,
+  "author": "zhadevv",
+  "data": [{ "bookId": "42000036648", "bookName": "Istri Dadakan Bos Mafia", "language": "BAHASA_INDONESIA", "hotCode": 616971, "rankType": 4, "sort": 1 }],
+  "error": null,
+  "meta": { "msg": null, "requestId": "req_01hxab99", "timing": { "receivedAt": "2026-12-01T10:00:00.000Z", "processedAt": "2026-12-01T10:00:00.009Z", "durationMs": 9 }, "cache": { "hit": false, "ttlSeconds": 300, "etag": null }, "pagination": { "type": "none" }, "changelog": "https://github.com/zhadevv/dramabox/blob/main/CHANGELOG.md" }
+}

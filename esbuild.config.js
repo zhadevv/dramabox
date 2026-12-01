@@ -1,103 +1,47 @@
 import esbuild from 'esbuild';
-import fs from 'fs';
+import fs from 'node:fs';
+
+fs.rmSync('dist', { recursive: true, force: true });
+fs.mkdirSync('dist', { recursive: true });
+
+const shared = {
+  bundle: true,
+  platform: 'node',
+  target: 'es2022',
+  minify: false,
+  sourcemap: false,
+  external: ['node-cache', 'undici', 'cheerio', 'https-proxy-agent', 'socks-proxy-agent']
+};
 
 async function build() {
-    const args = process.argv.slice(2);
-    const format = args.find(arg => arg.startsWith('--format='))?.split('=')[1];
+  await esbuild.build({
+    ...shared,
+    entryPoints: ['src/index.js'],
+    outfile: 'dist/index.mjs',
+    format: 'esm'
+  });
 
-    if (!fs.existsSync('dist')) {
-        fs.mkdirSync('dist', { recursive: true });
-    }
+  await esbuild.build({
+    ...shared,
+    entryPoints: ['src/index.js'],
+    outfile: 'dist/index.cjs',
+    format: 'cjs'
+  });
 
-    const nodeExternal = [
-        'node-cache',
-        'crypto', 'events', 'stream', 'util', 'assert', 'net', 'http',
-        'zlib', 'url', 'dns', 'buffer', 'fs', 'path', 'tls', 'async_hooks',
-        'diagnostics_channel', 'worker_threads', 'perf_hooks', 'querystring',
-        'timers', 'console', 'sqlite', 'child_process', 'os', 'readline',
-        'string_decoder', 'punycode', 'https', 'tty', 'domain', 'vm', 'v8'
-    ];
+  await esbuild.build({
+    ...shared,
+    entryPoints: ['src/cli/run.js'],
+    outfile: 'dist/cli.js',
+    format: 'esm',
+    banner: { js: '#!/usr/bin/env node' }
+  });
 
-    const browserExternal = [
-        'node-cache',
-        'crypto', 'events', 'stream', 'util', 'assert', 'net', 'http',
-        'https', 'zlib', 'url', 'dns', 'buffer', 'fs', 'path', 'tls', 'async_hooks',
-        'diagnostics_channel', 'worker_threads', 'perf_hooks', 'querystring',
-        'timers', 'console', 'sqlite'
-    ];
-
-    if (format === 'esm' || !format) {
-        console.log('Building ESM...');
-        await esbuild.build({
-            entryPoints: ['src/index.js'],
-            bundle: true,
-            platform: 'node',
-            target: 'es2020',
-            outfile: 'dist/index.mjs',
-            format: 'esm',
-            external: nodeExternal,
-            minify: false,
-            sourcemap: false,
-            banner: {
-                js: 'import { createRequire } from "module"; const require = createRequire(import.meta.url);'
-            }
-        });
-    }
-
-    if (format === 'cjs' || !format) {
-        console.log('Building CJS...');
-        await esbuild.build({
-            entryPoints: ['src/index.js'],
-            bundle: true,
-            platform: 'node',
-            target: 'es2020',
-            outfile: 'dist/index.cjs',
-            format: 'cjs',
-            external: nodeExternal,
-            minify: false,
-            sourcemap: false
-        });
-    }
-
-    if (format === 'iife' || !format) {
-        console.log('Building Browser (IIFE)...');
-        await esbuild.build({
-            entryPoints: ['src/browser.js'],
-            bundle: true,
-            platform: 'browser',
-            target: 'es2020',
-            outfile: 'dist/browser.js',
-            format: 'iife',
-            globalName: 'Dramabox',
-            external: browserExternal,
-            minify: false,
-            sourcemap: false
-        });
-
-        console.log('Building Browser (Minified)...');
-        await esbuild.build({
-            entryPoints: ['src/browser.js'],
-            bundle: true,
-            platform: 'browser',
-            target: 'es2020',
-            outfile: 'dist/browser.min.js',
-            format: 'iife',
-            globalName: 'Dramabox',
-            external: browserExternal,
-            minify: true,
-            sourcemap: false
-        });
-    }
-
-    if (format === 'esm' || !format) {
-        const dtsContent = `export * from '../src/types/index.d.ts';`;
-        fs.writeFileSync('dist/index.d.ts', dtsContent);
-    }
-    
-    console.log('Build complete!');
+  fs.chmodSync('dist/cli.js', 0o755);
+  fs.copyFileSync('src/types/index.d.ts', 'dist/index.d.ts');
+  console.log('build complete');
 }
 
-build().catch((err) => {
-    console.error('Build failed:', err);
-    process.exit(1);
+build().catch((error) => {
+  console.error(error);
+  process.exit(1);
 });

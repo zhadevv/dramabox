@@ -1,205 +1,152 @@
 declare module '@zhadev/dramabox' {
-    export interface ApiResponse {
-        success: boolean;
-        creator: string;
-        data: any;
-        metadata: any;
-        message: string | null;
-    }
+  export interface ApiResponse<T = any> {
+    success: boolean;
+    status: number;
+    author: 'zhadevv';
+    data: T | null;
+    error: ApiError | null;
+    meta: Meta;
+  }
 
-    export interface TokenData {
-        token: string;
-        deviceId: string;
-        androidId: string;
-        instanceId: string;
-        afid: string;
-        ins: string;
-        timestamp: number;
-        expiry: number;
-    }
+  export interface ApiError {
+    code: string;
+    message: string;
+    target: string | null;
+    details: unknown[];
+    traceId: string;
+    githubIssue: string;
+  }
 
-    export interface DramaItem {
-        id: string;
-        bookId: string;
-        bookName: string;
-        cover: string;
-        coverWap: string;
-        introduction: string;
-        chapterCount: number;
-        playCount: number;
-        tagV3s: string[];
-        status: string;
-        corner?: {
-            name: string;
-            color: string;
-        };
-    }
+  export interface Meta {
+    msg: string | null;
+    requestId: string;
+    timing: { receivedAt: string; processedAt: string; durationMs: number };
+    cache: { hit: boolean; ttlSeconds: number; etag: string | null };
+    pagination: Pagination;
+    changelog: string;
+  }
 
-    export interface ChapterItem {
-        chapterId: string;
-        chapterIndex: number;
-        chapterName: string;
-        chapterIndexStr: string;
-        duration: number;
-        cover: string;
-        cdnList?: Array<{
-            cdnId: string;
-            isDefault: number;
-            videoPathList: Array<{
-                videoPath: string;
-                quality: number;
-                isDefault: number;
-            }>;
-        }>;
-        videoPath?: string;
-        isCharge?: boolean;
-        isLocked?: boolean;
-    }
-
-    export interface DramaDetail {
-        bookId: string;
-        bookName: string;
-        coverWap: string;
-        introduction: string;
-        tagV3s: string[];
-        chapterCount: number;
-        playCount: number;
-        isEnd: number;
-        payChapterNum: number;
-        totalEpisodes: number;
-        corner?: {
-            name: string;
-            color: string;
-        };
-    }
-
-    export interface SearchResult {
-        isMore: boolean;
-        book: Array<{
-            id: string;
-            name: string;
-            cover: string;
-            introduction: string;
-            tags: string[];
-            playCount: number;
-        }>;
-    }
-
-    export interface CategoryItem {
-        typeTwoId: number;
-        typeTwoName: string;
-        cover: string;
-        count: number;
-    }
-
-    export interface TheaterResponse {
+  export type Pagination =
+    | { type: 'none' }
+    | {
+        type: 'offset';
         page: number;
-        total: number;
-        results: DramaItem[];
-    }
+        perPage: number;
+        pageSize: number;
+        limit: number;
+        totalItems: number;
+        totalPages: number;
+        offset: number;
+        hasNext: boolean;
+        hasPrev: boolean;
+        nextPage: number | null;
+        prevPage: number | null;
+      }
+    | { type: 'cursor'; limit: number; perPage: number; pageSize: number; nextCursor: string | null; prevCursor: string | null; hasMore: boolean };
 
-    export interface ChaptersResponse {
-        bookId: string;
-        totalChapters: number;
-        chapters: ChapterItem[];
-    }
+  export interface ProviderOptions {
+    language?: string;
+    cookie?: string;
+    proxy?: string;
+    timeout?: number;
+    verbose?: boolean;
+    cacheTTL?: number;
+    host?: string;
+  }
 
-    export interface BatchDownloadResponse {
-        bookId: string;
-        totalEpisodes: number;
-        episodes: Array<{
-            chapterId: string;
-            chapterIndex: number;
-            chapterName: string;
-            videoPath: string;
-        }>;
-    }
+  export class DramaboxScraper {
+    constructor(options?: ProviderOptions);
+    langList(): Promise<ApiResponse<string[]>>;
+    home(lang?: string): Promise<ApiResponse<any>>;
+    genreList(lang?: string): Promise<ApiResponse<any[]>>;
+    genre(genreId?: number, pageNo?: number, lang?: string): Promise<ApiResponse<any>>;
+    channel(slug: string, pageNo?: number, lang?: string): Promise<ApiResponse<any>>;
+    channelList(lang?: string): Promise<ApiResponse<any[]>>;
+    search(keyword: string, pageNo?: number, lang?: string): Promise<ApiResponse<any>>;
+    cast(castId: number | string, pageNo?: number, lang?: string): Promise<ApiResponse<any>>;
+    info(bookId: string | number, lang?: string): Promise<ApiResponse<any>>;
+    stream(bookId: string | number, epNum: number, lang?: string): Promise<ApiResponse<any>>;
+  }
 
-    export interface StreamResponse {
-        status: string;
-        apiBy: string;
-        data: {
-            bookId: string;
-            allEps: number;
-            chapter: {
-                id: string;
-                index: number;
-                indexCode: string;
-                duration: number;
-                cover: string;
-                video: {
-                    mp4: string;
-                    m3u8: string;
-                };
-            };
-        };
-    }
+  export class WebficScraper {
+    constructor(options?: ProviderOptions);
+    langList(): Promise<ApiResponse<string[]>>;
+    home(lang?: string): Promise<ApiResponse<any>>;
+    channel(lang?: string): Promise<ApiResponse<any>>;
+    genreList(lang?: string): Promise<ApiResponse<any[]>>;
+    genre(genreId?: number, pageNo?: number, lang?: string): Promise<ApiResponse<any>>;
+    search(keyword: string, pageNo?: number, lang?: string): Promise<ApiResponse<any>>;
+    info(bookId: string | number, lang?: string): Promise<ApiResponse<any>>;
+    chapterList(bookId: string | number, pageNo?: number, lang?: string): Promise<ApiResponse<any>>;
+    stream(bookId: string | number, chapterNum: number, lang?: string): Promise<ApiResponse<any>>;
+  }
 
-    export interface ScraperConfig {
-        language?: string;
-        version?: string;
-        timeout?: number;
-        maxRetries?: number;
-        cacheTTL?: number;
-        userAgent?: string;
-        requestDelay?: number;
-    }
+  export class DramaboxWrapper {
+    constructor(options?: ProviderOptions);
+    getToken(): Promise<ApiResponse<any>>;
+    ping(): Promise<ApiResponse<any>>;
+    getLatest(pageNo?: number): Promise<ApiResponse<any>>;
+    getVip(): Promise<ApiResponse<any>>;
+    getTrending(): Promise<ApiResponse<any>>;
+    getHomepage(): Promise<ApiResponse<any>>;
+    getForYou(pageNo?: number): Promise<ApiResponse<any>>;
+    getRecommendedBooks(): Promise<ApiResponse<any>>;
+    getRandomDrama(): Promise<ApiResponse<any>>;
+    getComingSoon(): Promise<ApiResponse<any>>;
+    getPopularSearch(): Promise<ApiResponse<any>>;
+    getDramaList(pageNo?: number, pageSize?: number): Promise<ApiResponse<any>>;
+    getCategories(pageNo?: number, pageSize?: number): Promise<ApiResponse<any>>;
+    getBooksByCategory(typeTwoId?: number, pageNo?: number, pageSize?: number): Promise<ApiResponse<any>>;
+    getDubIndo(classify?: string, page?: number, pageSize?: number): Promise<ApiResponse<any>>;
+    getDramaDetail(bookId: string | number): Promise<ApiResponse<any>>;
+    getDramaDetailV2(bookId: string | number): Promise<ApiResponse<any>>;
+    getRelatedDramas(bookId: string | number): Promise<ApiResponse<any>>;
+    getChapters(bookId: string | number): Promise<ApiResponse<any>>;
+    getEpisodeDetails(bookId: string | number, episodeIndex: number): Promise<ApiResponse<any>>;
+    getStreamUrl(bookId: string | number, episode: number): Promise<ApiResponse<any>>;
+    batchDownload(bookId: string | number): Promise<ApiResponse<any>>;
+    searchDramaIndex(): Promise<ApiResponse<any>>;
+    searchDrama(keyword: string, pageNo?: number, pageSize?: number): Promise<ApiResponse<any>>;
+    suggestSearch(keyword: string): Promise<ApiResponse<any>>;
+    advancedSearch(keyword?: string, filters?: object): Promise<ApiResponse<any>>;
+    login(credentials?: object): Promise<ApiResponse<any>>;
+    register(payload?: object): Promise<ApiResponse<any>>;
+    getConfig(): Promise<ApiResponse<any>>;
+    clearCache(): ApiResponse;
+    getCacheStats(): ApiResponse;
+  }
 
-    export class DramaboxClient {
-        constructor(config?: ScraperConfig);
-        
-        ping(): Promise<ApiResponse>;
-        getLatest(pageNo?: number): Promise<ApiResponse>;
-        getVip(): Promise<ApiResponse>;
-        getDramaDetail(bookId: string): Promise<ApiResponse>;
-        getChapters(bookId: string): Promise<ApiResponse>;
-        getStreamUrl(bookId: string, episode: number): Promise<ApiResponse>;
-        getDramaList(pageNo?: number, pageSize?: number): Promise<ApiResponse>;
-        getCategories(pageNo?: number, pageSize?: number): Promise<ApiResponse>;
-        getBooksByCategory(typeTwoId?: number, pageNo?: number, pageSize?: number): Promise<ApiResponse>;
-        getRecommendedBooks(): Promise<ApiResponse>;
-        searchDramaIndex(): Promise<ApiResponse>;
-        searchDrama(keyword: string, pageNo?: number, pageSize?: number): Promise<ApiResponse>;
-        suggestSearch(keyword: string): Promise<ApiResponse>;
-        getForYou(pageNo?: number): Promise<ApiResponse>;
-        getDubIndo(classify?: string, page?: number, pageSize?: number): Promise<ApiResponse>;
-        getRandomDrama(): Promise<ApiResponse>;
-        getComingSoon(): Promise<ApiResponse>;
-        getPopularSearch(): Promise<ApiResponse>;
-        getTrending(): Promise<ApiResponse>;
-        getHomepage(): Promise<ApiResponse>;
-        getRelatedDramas(bookId: string): Promise<ApiResponse>;
-        getEpisodeDetails(bookId: string, episodeIndex: number): Promise<ApiResponse>;
-        batchDownload(bookId: string): Promise<ApiResponse>;
-        getDramaDetailV2(bookId: string): Promise<ApiResponse>;
-        advancedSearch(keyword?: string, filters?: {
-            type?: string;
-            status?: string;
-            sort?: string;
-            pageNo?: number;
-            pageSize?: number;
-        }): Promise<ApiResponse>;
-        getConfig(): Promise<ApiResponse>;
-        clearCache(): ApiResponse;
-        getCacheStats(): ApiResponse;
-    }
+  export class WebficWrapper {
+    constructor(options?: ProviderOptions);
+    ping(): Promise<ApiResponse<any>>;
+    getCategories(pageNo?: number, pageSize?: number): Promise<ApiResponse<any>>;
+    getBooksByCategory(typeTwoId?: number, pageNo?: number, pageSize?: number): Promise<ApiResponse<any>>;
+    searchDramaIndex(): Promise<ApiResponse<any>>;
+    getDramaDetailV2(bookId: string): Promise<ApiResponse<any>>;
+    login(credentials?: object): Promise<ApiResponse<any>>;
+    register(payload?: object): Promise<ApiResponse<any>>;
+  }
 
-    export const config: {
-        baseUrl: string;
-        webficUrl: string;
-        regexdUrl: string;
-        defaultLanguage: string;
-        version: string;
-        userAgent: string;
-        timeout: number;
-        maxRetries: number;
-        cacheTTL: number;
-        tokenCacheTTL: number;
-        requestDelay: number;
-    };
+  export class Dramabox {
+    constructor(options?: ProviderOptions);
+    scraper: DramaboxScraper;
+    wrapper: DramaboxWrapper;
+    webficScraper: WebficScraper;
+    webficWrapper: WebficWrapper;
+    getConfig(): Record<string, any>;
+    updateConfig(patch: Record<string, any>): void;
+  }
 
-    export function getConfig(): typeof config;
-    export function updateConfig(newConfig: Partial<typeof config>): void;
+  export class Downloader {
+    constructor(options: { url: string; dest: string; chunkSize?: number; proxy?: string; timeout?: number });
+    download(options?: { onProgress?: (p: { received: number; total: number }) => void; signal?: AbortSignal }): Promise<{ saved: string; bytes: number; resumed: boolean; complete: boolean }>;
+  }
+
+  export const config: Record<string, any>;
+  export function getConfig(): Record<string, any>;
+  export function updateConfig(patch: Record<string, any>): void;
+  export const registry: Record<string, { scraper: any; wrapper: any }>;
+  export function listProviders(): Array<{ id: string; modes: string[] }>;
 }
 
 export = Dramabox;

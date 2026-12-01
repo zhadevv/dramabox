@@ -1,45 +1,64 @@
 {
   "name": "@zhadev/dramabox",
-  "version": "0.0.2",
-  "description": "Unofficial Dramabox Scrapers.",
+  "version": "0.0.3",
+  "description": "Unofficial Dramabox multi-provider library and CLI (web + api + downloader)",
   "type": "module",
   "main": "dist/index.cjs",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
-  "browser": "dist/browser.min.js",
-  "unpkg": "dist/browser.min.js",
-  "jsdelivr": "dist/browser.min.js",
+  "bin": {
+    "zdb": "dist/cli.js",
+    "zhadev-dramabox": "dist/cli.js"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "require": "./dist/index.cjs",
       "import": "./dist/index.mjs",
-      "browser": "./dist/browser.min.js",
       "default": "./dist/index.mjs"
-    }
+    },
+    "./cli": "./dist/cli.js"
   },
   "files": [
     "dist/",
     "README.md",
+    "README.id.md",
     "LICENSE"
   ],
   "scripts": {
-    "build": "npm run clean && node esbuild.config.js",
-    "build:esm": "node esbuild.config.js --format=esm",
-    "build:cjs": "node esbuild.config.js --format=cjs",
-    "build:browser": "node esbuild.config.js --format=iife",
-    "clean": "rimraf dist",
-    "test": "node test.js",
-    "prepublishOnly": "npm run build && npm test",
-    "lint": "eslint src/**/*.js",
-    "format": "prettier --write \"src/**/*.js\""
+    "build": "node esbuild.config.js",
+    "dev": "node --watch src/index.js",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:e2e": "vitest run tests/e2e",
+    "lint": "eslint src tests cli",
+    "format": "prettier --write \"src/**/*.js\" \"tests/**/*.js\"",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "https-proxy-agent": "^7.0.6",
+    "node-cache": "5.1.2",
+    "socks-proxy-agent": "^8.0.5",
+    "undici": "^7.2.0"
+  },
+  "devDependencies": {
+    "@esbuild/linux-arm64": "^0.21.5",
+    "esbuild": "^0.24.2",
+    "eslint": "^9.17.0",
+    "prettier": "^3.4.2",
+    "vitest": "^2.1.8"
+  },
+  "engines": {
+    "node": ">=18.0.0"
   },
   "keywords": [
     "dramabox",
-    "dracin",
+    "webfic",
     "scraper",
-    "parser",
-    "api",
+    "cli",
+    "downloader",
     "zhadevv"
   ],
   "author": "zhadevv",
@@ -51,22 +70,5 @@
   "bugs": {
     "url": "https://github.com/zhadevv/dramabox/issues"
   },
-  "homepage": "https://github.com/zhadevv/dramabox#readme",
-  "engines": {
-    "node": ">=18.0.0"
-  },
-  "dependencies": {
-    "node-cache": "5.1.2"
-  },
-  "devDependencies": {
-    "esbuild": "^0.24.2",
-    "eslint": "^9.18.0",
-    "prettier": "^3.4.2",
-    "rimraf": "^6.0.1",
-    "typescript": "^5.7.3"
-  },
-  "publishConfig": {
-    "access": "public",
-    "registry": "https://registry.npmjs.org/"
-  }
+  "homepage": "https://github.com/zhadevv/dramabox#readme"
 }

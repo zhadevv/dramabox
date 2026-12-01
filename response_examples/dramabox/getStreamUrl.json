@@ -1,0 +1,12 @@
+{
+  "success": true,
+  "status": 200,
+  "author": "zhadevv",
+  "data": {
+    "status": "success",
+    "apiBy": "dramabox",
+    "data": { "bookId": "41000109100", "allEps": 104, "chapter": { "id": "584224629", "index": 1, "indexCode": "001", "video": { "mp4": "https://hwvideoseo.dramaboxdb.com/...", "m3u8Url": null } } }
+  },
+  "error": null,
+  "meta": { "msg": null, "requestId": "req_01hxab99", "timing": { "receivedAt": "2026-12-01T10:00:00.000Z", "processedAt": "2026-12-01T10:00:00.030Z", "durationMs": 30 }, "cache": { "hit": false, "ttlSeconds": 300, "etag": null }, "pagination": { "type": "none" }, "changelog": "https://github.com/zhadevv/dramabox/blob/main/CHANGELOG.md" }
+}
