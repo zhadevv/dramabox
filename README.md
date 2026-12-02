@@ -36,6 +36,7 @@ handling, proxy support, and Vercel fallback.
 - [Compatibility](#compatibility)
 - [Project structure](#project-structure)
 - [Development](#development)
+- [Roadmap](#roadmap)
 - [Support](#support)
 - [License](#license)
 - [Links](#links)
@@ -250,6 +251,11 @@ npm run lint
 
 Scripts: `build`, `dev`, `test`, `test:unit`, `test:integration`,
 `test:e2e`, `lint`, `format`.
+
+## Roadmap
+
+Planned work and upcoming providers (including the Melolo mobile app
+provider) are tracked in [ROADMAP.md](ROADMAP.md).
 
 ## Support
 

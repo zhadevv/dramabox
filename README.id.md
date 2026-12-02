@@ -36,6 +36,7 @@ otomatis, dukungan proxy, dan fallback Vercel.
 - [Kompatibilitas](#kompatibilitas)
 - [Struktur proyek](#struktur-proyek)
 - [Pengembangan](#pengembangan)
+- [Roadmap](#roadmap)
 - [Dukungan](#dukungan)
 - [Lisensi](#lisensi)
 - [Tautan](#tautanan)
@@ -249,6 +250,11 @@ npm run lint
 
 Skrip: `build`, `dev`, `test`, `test:unit`, `test:integration`,
 `test:e2e`, `lint`, `format`.
+
+## Roadmap
+
+Pekerjaan terencana dan provider mendatang (termasuk provider aplikasi mobile
+Melolo) dilacak di [ROADMAP.md](ROADMAP.md).
 
 ## Dukungan
 
