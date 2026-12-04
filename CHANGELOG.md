@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file. Format based
 on [Keep a Changelog](https://keepachangelog.com/), and this project adheres
 to [Semantic Versioning](https://semver.org/).
 
+## [0.0.5] — Unreleased
+
+### Added
+
+- `DramaboxWrapper.decryptUrlVideo(url, options?)` — decrypts Aliyun-encrypted
+  video URLs (`*.encrypt.mp4?...etavirp_nuyila=1`). Derives the media key via
+  the private Aliyun metadata (master-key AES-128-CBC, MD5-handshake key
+  derivation) and decrypts each video/audio sample in-place with
+  AES-128-ECB. Optional `options.outFile` writes the decrypted bytes to disk.
+- Unit tests covering Aliyun key derivation and `PrivateKeyUri` metadata
+  extraction.
+
 ## [0.0.4] — 2026-12-01
 
 ### Added

@@ -109,6 +109,7 @@ declare module '@zhadev/dramabox' {
     searchDrama(keyword: string, pageNo?: number, pageSize?: number): Promise<ApiResponse<any>>;
     suggestSearch(keyword: string): Promise<ApiResponse<any>>;
     advancedSearch(keyword?: string, filters?: object): Promise<ApiResponse<any>>;
+    decryptUrlVideo(url: string, options?: { outFile?: string }): Promise<ApiResponse<any>>;
     login(credentials?: object): Promise<ApiResponse<any>>;
     register(payload?: object): Promise<ApiResponse<any>>;
     getConfig(): Promise<ApiResponse<any>>;

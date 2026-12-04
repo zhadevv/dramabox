@@ -1,8 +1,13 @@
+import { randomBytes, createDecipheriv, createHash } from 'node:crypto';
+import { request } from 'undici';
 import { BaseProvider } from '../../../core/base-provider.js';
 import { config } from '../../../core/config.js';
 import { getToken, clearTokenCache, generateToken } from '../../../core/auth/token.js';
 import { sapiRequest, webficRequest } from '../../../core/client/request.js';
+import { buildDispatcher } from '../../../core/client/http.js';
 import { ZdError } from '../../../core/error.js';
+
+const MASTER_KEY = Buffer.from('6eba09062155dcd2', 'utf8');
 
 export class DramaboxWrapper extends BaseProvider {
   constructor(options = {}) {
@@ -598,6 +603,294 @@ export class DramaboxWrapper extends BaseProvider {
 
   getConfig() {
     return this._ok({ language: this.language, timeout: this.timeout, proxy: this.proxy, version: this.version });
+  }
+
+  _findBox(buf, s, e, t) {
+    let p = s;
+    while (p + 8 <= e) {
+      const sz = buf.readUInt32BE(p);
+      const tp = buf.toString('ascii', p + 4, p + 8);
+      if (sz < 8) break;
+      if (tp === t) return { s: p, e: Math.min(p + sz, e), d: p + 8 };
+      p += sz;
+    }
+    return null;
+  }
+
+  _extractAliyunUri(data) {
+    const keysStr = Buffer.from('keys');
+    let ki = data.indexOf(keysStr);
+    while (ki !== -1) {
+      if (ki >= 4) {
+        const boxSz = data.readUInt32BE(ki - 4);
+        if (boxSz > 20 && boxSz < 10000) {
+          ki -= 4;
+          const keysSize = data.readUInt32BE(ki);
+          const keysData = data.slice(ki + 8, ki + keysSize);
+          const cnt = keysData.readUInt32BE(4);
+          const names = [];
+          let kp = 8;
+          for (let i = 0; i < cnt && kp + 8 < keysData.length; i++) {
+            const ks = keysData.readUInt32BE(kp);
+            names.push(keysData.toString('utf8', kp + 8, kp + ks));
+            kp += ks;
+          }
+          const ilstIdx0 = data.indexOf(Buffer.from('ilst'), ki);
+          if (ilstIdx0 !== -1) {
+            const ilstIdx = ilstIdx0 - 4;
+            const ilstSize = data.readUInt32BE(ilstIdx);
+            const ilst = data.slice(ilstIdx + 8, ilstIdx + ilstSize);
+            let pos = 0;
+            while (pos + 8 < ilst.length) {
+              const itemSz = ilst.readUInt32BE(pos);
+              if (itemSz < 8) break;
+              const idx = ilst.readUInt32BE(pos + 4);
+              if (pos + 24 <= pos + itemSz) {
+                const dSz = ilst.readUInt32BE(pos + 8);
+                const dTag = ilst.toString('ascii', pos + 12, pos + 16);
+                if (dTag === 'data' && dSz > 16) {
+                  const val = ilst.slice(pos + 24, pos + 8 + dSz);
+                  const kn = names[idx - 1] || '';
+                  if (kn.includes('PrivateKeyUri')) return val.toString('utf8').trim();
+                }
+              }
+              pos += itemSz;
+            }
+          }
+          break;
+        }
+      }
+      ki = data.indexOf(keysStr, ki + 5);
+    }
+    return null;
+  }
+
+  _deriveAESKey(aliyunB64) {
+    const encBlob = Buffer.from(aliyunB64, 'base64');
+    const d1 = createDecipheriv('aes-128-cbc', MASTER_KEY, MASTER_KEY);
+    d1.setAutoPadding(true);
+    let jsonBuf = d1.update(encBlob);
+    jsonBuf = Buffer.concat([jsonBuf, d1.final()]);
+    const json = JSON.parse(jsonBuf.toString('utf8'));
+    const { ClientRand, ServerRand, PlainText } = json;
+
+    const md5cr = createHash('md5').update(ClientRand).digest();
+    const keyA = md5cr.slice(4, 12).toString('hex');
+    const keyAbuf = Buffer.from(keyA, 'utf8');
+
+    const srBytes = Buffer.from(ServerRand, 'base64');
+    const d2 = createDecipheriv('aes-128-cbc', keyAbuf, keyAbuf);
+    d2.setAutoPadding(true);
+    let srDec = d2.update(srBytes);
+    srDec = Buffer.concat([srDec, d2.final()]);
+
+    const md5c = createHash('md5').update(ClientRand + srDec.toString('utf8')).digest();
+    const keyB = md5c.slice(4, 12).toString('hex');
+    const keyBbuf = Buffer.from(keyB, 'utf8');
+
+    const ptBytes = Buffer.from(PlainText, 'base64');
+    const d3 = createDecipheriv('aes-128-cbc', keyBbuf, keyAbuf);
+    d3.setAutoPadding(true);
+    let ptDec = d3.update(ptBytes);
+    ptDec = Buffer.concat([ptDec, d3.final()]);
+    return Buffer.from(ptDec.toString('utf8'), 'base64');
+  }
+
+  _parseStsz(b, s, e) {
+    const x = this._findBox(b, s, e, 'stsz');
+    if (!x) return [];
+    const d = x.d;
+    const def = b.readUInt32BE(d + 4);
+    const n = b.readUInt32BE(d + 8);
+    const r = [];
+    if (def === 0) {
+      for (let i = 0; i < n; i++) r.push(b.readUInt32BE(d + 12 + i * 4));
+    } else {
+      for (let i = 0; i < n; i++) r.push(def);
+    }
+    return r;
+  }
+
+  _parseStco(b, s, e) {
+    let x = this._findBox(b, s, e, 'stco');
+    if (x) {
+      const n = b.readUInt32BE(x.d + 4);
+      const r = [];
+      for (let i = 0; i < n; i++) r.push(b.readUInt32BE(x.d + 8 + i * 4));
+      return r;
+    }
+    x = this._findBox(b, s, e, 'co64');
+    if (x) {
+      const n = b.readUInt32BE(x.d + 4);
+      const r = [];
+      for (let i = 0; i < n; i++) r.push(Number(b.readBigUInt64BE(x.d + 8 + i * 8)));
+      return r;
+    }
+    return [];
+  }
+
+  _parseStsc(b, s, e) {
+    const x = this._findBox(b, s, e, 'stsc');
+    if (!x) return [];
+    const n = b.readUInt32BE(x.d + 4);
+    const r = [];
+    for (let i = 0; i < n; i++) {
+      r.push({
+        fc: b.readUInt32BE(x.d + 8 + i * 12),
+        spc: b.readUInt32BE(x.d + 12 + i * 12)
+      });
+    }
+    return r;
+  }
+
+  _getSamples(b, ss, se) {
+    const sz = this._parseStsz(b, ss, se);
+    const ch = this._parseStco(b, ss, se);
+    const sc = this._parseStsc(b, ss, se);
+    const r = [];
+    let si = 0;
+    for (let ci = 0; ci < ch.length; ci++) {
+      let spc = 1;
+      for (let j = sc.length - 1; j >= 0; j--) {
+        if (ci + 1 >= sc[j].fc) {
+          spc = sc[j].spc;
+          break;
+        }
+      }
+      let off = ch[ci];
+      for (let k = 0; k < spc && si < sz.length; k++) {
+        r.push({ offset: off, size: sz[si] });
+        off += sz[si];
+        si++;
+      }
+    }
+    return r;
+  }
+
+  _parseTracks(b) {
+    const m = this._findBox(b, 0, b.length, 'moov');
+    if (!m) return { video: [], audio: [] };
+    const result = { video: [], audio: [] };
+    let p = m.d;
+    while (p + 8 <= m.e) {
+      const sz = b.readUInt32BE(p);
+      const tp = b.toString('ascii', p + 4, p + 8);
+      const te = Math.min(p + sz, m.e);
+      if (tp === 'trak') {
+        const md = this._findBox(b, p + 8, te, 'mdia');
+        if (md) {
+          const hd = this._findBox(b, md.d, md.e, 'hdlr');
+          if (hd) {
+            const ht = b.toString('ascii', hd.d + 8, hd.d + 12);
+            const mi = this._findBox(b, md.d, md.e, 'minf');
+            if (mi) {
+              const st = this._findBox(b, mi.d, mi.e, 'stbl');
+              if (st) {
+                const samples = this._getSamples(b, st.d, st.e);
+                if (ht === 'vide') result.video = samples;
+                else if (ht === 'soun') result.audio = samples;
+              }
+            }
+          }
+        }
+      }
+      p = te;
+    }
+    return result;
+  }
+
+  async _downloadBuffer(url) {
+    let target = url;
+    let redirects = 0;
+    let raw;
+    for (;;) {
+      raw = await request(target, {
+        method: 'GET',
+        headers: {
+          'user-agent': config.userAgent,
+          accept: '*/*',
+          'accept-encoding': 'identity'
+        },
+        dispatcher: buildDispatcher(this.proxy),
+        headersTimeout: this.timeout,
+        bodyTimeout: this.timeout
+      });
+      if (raw.statusCode >= 300 && raw.statusCode < 400 && raw.headers.location && redirects < 5) {
+        target = new URL(raw.headers.location, target).href;
+        redirects++;
+        await raw.body.dump();
+        continue;
+      }
+      break;
+    }
+    if (raw.statusCode !== 200) {
+      throw new Error(`HTTP ${raw.statusCode}`);
+    }
+    const chunks = [];
+    for await (const chunk of raw.body) chunks.push(Buffer.from(chunk));
+    return Buffer.concat(chunks);
+  }
+
+  async decryptUrlVideo(url, options = {}) {
+    const receivedAt = Date.now();
+    if (!url || typeof url !== 'string') {
+      return this._error({ status: 400, code: 'VALIDATION_ERROR', message: 'url is required', target: 'url' });
+    }
+    try {
+      const data = await this._downloadBuffer(url);
+      const b64 = this._extractAliyunUri(data);
+      if (!b64) {
+        return this._error({
+          status: 422,
+          code: 'NOT_ENCRYPTED',
+          message: 'No Aliyun PrivateKeyUri found — video appears to be unencrypted',
+          target: 'url'
+        });
+      }
+      const aesKey = this._deriveAESKey(b64);
+      const output = Buffer.from(data);
+      const tracks = this._parseTracks(data);
+      let videoSamples = 0;
+      let audioSamples = 0;
+
+      for (const track of tracks.video) {
+        if (track.size < 16) continue;
+        const nB = Math.floor(track.size / 16);
+        const enc = data.slice(track.offset, track.offset + nB * 16);
+        const d = createDecipheriv('aes-128-ecb', aesKey, null);
+        d.setAutoPadding(false);
+        const dec = Buffer.concat([d.update(enc), d.final()]);
+        dec.copy(output, track.offset);
+        videoSamples++;
+      }
+      for (const track of tracks.audio) {
+        if (track.size < 16) continue;
+        const nB = Math.floor(track.size / 16);
+        const enc = data.slice(track.offset, track.offset + nB * 16);
+        const d = createDecipheriv('aes-128-ecb', aesKey, null);
+        d.setAutoPadding(false);
+        const dec = Buffer.concat([d.update(enc), d.final()]);
+        dec.copy(output, track.offset);
+        audioSamples++;
+      }
+
+      if (options.outFile) {
+        const fs = await import('node:fs');
+        fs.writeFileSync(options.outFile, output);
+      }
+
+      const result = {
+        url,
+        encrypted: true,
+        key: aesKey.toString('hex'),
+        bytes: output.length,
+        tracks: { video: videoSamples, audio: audioSamples },
+        buffer: options.outFile ? undefined : output
+      };
+      return this._ok(result, { receivedAt });
+    } catch (error) {
+      return this._error({ status: 502, code: 'UPSTREAM_ERROR', message: error.message });
+    }
   }
 
   clearCache() {

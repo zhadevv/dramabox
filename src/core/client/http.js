@@ -47,6 +47,8 @@ function buildDispatcher(proxyUrl) {
   return undefined;
 }
 
+export { buildDispatcher };
+
 export async function httpRequest(url, options = {}) {
   await applyRateLimit();
   const method = options.method || 'GET';
