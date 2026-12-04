@@ -128,6 +128,19 @@ declare module '@zhadev/dramabox' {
     register(payload?: object): Promise<ApiResponse<any>>;
   }
 
+  export class MeloloWrapper {
+    constructor(options?: ProviderOptions & { headers?: Record<string, any> });
+    ping(): Promise<ApiResponse<any>>;
+    categories(): Promise<ApiResponse<any>>;
+    search(query: string, options?: { offset?: number; limit?: number }): Promise<ApiResponse<any>>;
+    suggest(keyword: string): Promise<ApiResponse<any>>;
+    bookDetail(bookId: string | number): Promise<ApiResponse<any>>;
+    directory(bookId: string | number): Promise<ApiResponse<any>>;
+    videoDetail(seriesId: string | number, contentType?: number): Promise<ApiResponse<any>>;
+    multiVideoDetail(seriesIds: Array<string | number>, contentType?: number): Promise<ApiResponse<any>>;
+    videoModel(videoId: string | number, contentType?: number): Promise<ApiResponse<any>>;
+  }
+
   export class Dramabox {
     constructor(options?: ProviderOptions);
     scraper: DramaboxScraper;

@@ -76,6 +76,17 @@ const COMMANDS = {
       category: ['getBooksByCategory', 1, 'page'],
       'detail-v2': ['getDramaDetailV2', 1],
       'search-index': ['searchDramaIndex', 0]
+    },
+    melolo: {
+      ping: ['ping', 0],
+      categories: ['categories', 0],
+      search: ['search', 1],
+      suggest: ['suggest', 1],
+      detail: ['bookDetail', 1],
+      directory: ['directory', 1],
+      'video-detail': ['videoDetail', 1],
+      'multi-video-detail': ['multiVideoDetail', 1],
+      'video-model': ['videoModel', 1]
     }
   }
 };
