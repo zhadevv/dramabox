@@ -1,4 +1,4 @@
-import { randomBytes, createDecipheriv, createHash } from 'node:crypto';
+import { createDecipheriv, createHash } from 'node:crypto';
 import { request } from 'undici';
 import { BaseProvider } from '../../../core/base-provider.js';
 import { config } from '../../../core/config.js';
