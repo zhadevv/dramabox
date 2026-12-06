@@ -1,13 +1,18 @@
 # Overview
 
-`@zhadev/dramabox` provides four access patterns to Dramabox content:
+`@zhadev/dramabox` provides access to Dramabox content through five classes:
 
-1. Web scraping of `dramaboxdb.com` (`DramaboxScraper`).
-2. Web scraping of `webfic.com` (`WebficScraper`).
-3. Mobile API wrapper (`DramaboxWrapper`) with automatic token bootstrap.
-4. WebFic JSON API wrapper (`WebficWrapper`).
+| Class | Source | Auth |
+| --- | --- | --- |
+| `DramaboxScraper` | dramaboxdb.com web pages | none |
+| `WebficScraper` | webfic.com web pages | none |
+| `DramaboxWrapper` | mobile sapi API | automatic token |
+| `WebficWrapper` | webfic JSON API | none/incomplete |
+| `MeloloWrapper` | Melolo API | static profile + BYOH |
 
-All responses use a stable envelope:
+## Response envelope
+
+Every method returns:
 
 ```json
 {
@@ -27,8 +32,22 @@ All responses use a stable envelope:
 }
 ```
 
+Errors replace `data` with `null` and fill `error`.
+
 ## Token strategy
 
-`DramaboxWrapper` generates tokens by impersonating the Android app. It tries
-all known sapi hosts; if every host fails it falls back to the Vercel token
-API (`vercelTokenUrl`). Both paths support proxies.
+- Dramabox: device impersonation + RSA-SHA256 bootstrap, host rotation, and
+  automatic fallback to the zhadevv Token Generator
+  (`config.tokenFallbackUrl`).
+- Melolo: no bootstrap token; ByteDance anti-bot headers are native-generated.
+  The wrapper ships a static device profile and allows header overrides
+  (BYOH).
+
+## Modules
+
+- `src/core/` — config, http, request, auth, cache, errors, base provider.
+- `src/providers/` — dramabox, webfic, melolo + registry.
+- `src/facade/` — combined `Dramabox`.
+- `src/downloader/` — range/resume downloader.
+- `src/cli/` — CLI.
+- `src/types/` — TypeScript definitions.

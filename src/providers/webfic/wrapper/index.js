@@ -1,5 +1,6 @@
 import { BaseProvider } from '../../../core/base-provider.js';
 import { webficRequest } from '../../../core/client/request.js';
+import { WebficScraper } from '../scraper/index.js';
 
 export class WebficWrapper extends BaseProvider {
   constructor(options = {}) {
@@ -84,6 +85,12 @@ export class WebficWrapper extends BaseProvider {
         { id: bookId, language: this.language },
         'GET'
       );
+      if (data?.success && !data?.data) {
+        const scraper = new WebficScraper({ language: this.language, proxy: this.proxy, timeout: this.timeout });
+        const fallback = await scraper.info(bookId, this.language);
+        if (fallback.success) return fallback;
+        return this._error({ status: 404, code: 'NOT_FOUND', message: 'Drama not found', target: 'bookId' });
+      }
       if (!data?.success) {
         return this._error({ status: 404, code: 'NOT_FOUND', message: data?.message || 'Drama not found', target: 'bookId' });
       }
@@ -91,6 +98,11 @@ export class WebficWrapper extends BaseProvider {
     } catch (error) {
       return this._error({ status: 502, code: 'UPSTREAM_ERROR', message: error.message });
     }
+  }
+
+  async stream(bookId, chapterId, lang = this.language) {
+    const scraper = new WebficScraper({ language: lang, proxy: this.proxy, timeout: this.timeout });
+    return scraper.stream(bookId, chapterId, lang);
   }
 
   async login(credentials = {}) {

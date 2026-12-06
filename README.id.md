@@ -7,7 +7,7 @@
 **Library & CLI multi-provider Dramabox tidak resmi**
 
 Scrape halaman web resmi atau panggil API mobile, dengan penanganan token
-otomatis, dukungan proxy, dan fallback Vercel.
+otomatis, dukungan proxy, dan fallback Token Generator zhadevv.
 
 [![npm version](https://img.shields.io/npm/v/@zhadev/dramabox?style=for-the-badge&color=red)](https://www.npmjs.com/package/@zhadev/dramabox)
 [![npm downloads](https://img.shields.io/npm/dt/@zhadev/dramabox?style=for-the-badge&color=blue)](https://www.npmjs.com/package/@zhadev/dramabox)
@@ -48,7 +48,7 @@ otomatis, dukungan proxy, dan fallback Vercel.
 - **4 pola akses** — scraping web (Dramabox + WebFic) dan pembungkus API
   JSON, disatukan dalam satu envelope.
 - **Token otomatis** — meniru aplikasi Android, merotasi semua host sapi,
-  mendukung proxy, dan fallback ke layanan token Vercel.
+  mendukung proxy, dan fallback ke layanan Token Generator zhadevv.
 - **Siap CLI** — binary `zdb` dan `zhadev-dramabox` dengan mode web/api.
 - **Unduhan dapat dilanjutkan** — potongan HTTP range, resume `.part`,
   event progres.

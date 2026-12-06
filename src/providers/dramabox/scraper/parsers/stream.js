@@ -4,7 +4,9 @@ export function installStream(proto) {
     const result = await this.info(bookId, lang);
     if (!result.success) return result;
     const ep = Number(epNum);
-    const chapter = (result.data.chapters || []).find((c) => c.index === ep);
+    const chapter = (result.data.chapters || []).find(
+      (c) => c.index === ep || String(c.id) === String(epNum)
+    );
     if (!chapter) {
       return this._error({ status: 404, code: 'NOT_FOUND', message: `Episode ${epNum} not found`, target: 'epNum' });
     }

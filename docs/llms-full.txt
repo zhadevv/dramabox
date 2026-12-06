@@ -1,0 +1,183 @@
+# @zhadev/dramabox — full LLM reference
+
+> Unofficial Dramabox multi-provider library & CLI. This file is the full
+> machine-readable reference. For a compact map, start with `llms.txt`.
+> Read `docs/en` only; `docs/id` is a translated mirror.
+
+Base URL: https://github.com/zhadevv/dramabox/raw/refs/heads/main/
+
+## Package
+
+- Name: `@zhadev/dramabox`
+- Version: 0.0.5
+- License: MIT
+- Node: >= 18
+- Install: `npm install @zhadev/dramabox`
+- CLI: `npm i -g @zhadev/dramabox` → `zdb`
+
+## Response envelope
+
+Every method returns:
+
+```json
+{
+  "success": true,
+  "status": 200,
+  "author": "zhadevv",
+  "data": {},
+  "error": null,
+  "meta": {
+    "msg": null,
+    "requestId": "req_...",
+    "timing": { "receivedAt": "...", "processedAt": "...", "durationMs": 12 },
+    "cache": { "hit": false, "ttlSeconds": 300, "etag": null },
+    "pagination": { "type": "none" },
+    "changelog": "https://github.com/zhadevv/dramabox/blob/main/CHANGELOG.md"
+  }
+}
+```
+
+Error shape:
+
+```json
+{
+  "success": false,
+  "status": 404,
+  "data": null,
+  "error": {
+    "code": "NOT_FOUND",
+    "message": "...",
+    "target": null,
+    "details": [],
+    "traceId": "trc_...",
+    "githubIssue": "https://github.com/zhadevv/dramabox/issues"
+  }
+}
+```
+
+## Config
+
+Fields: `baseUrl`, `alternateBaseUrls`, `webficUrl`, `dramaboxWebUrl`,
+`tokenFallbackUrl`, `tokenGeneratorUrl`, `proxy`, `defaultLanguage`,
+`version`, `userAgent`, `timeout`, `maxRetries`, `cacheTTL`,
+`tokenCacheTTL`, `requestDelay`, `downloadDir`, `downloadConcurrency`,
+`chunkSize`.
+
+Use `updateConfig(patch)`.
+
+## Provider method summary
+
+### DramaboxScraper
+
+`langList`, `home`, `genreList`, `genre`, `channel`, `channelList`,
+`search`, `cast`, `info`, `stream`.
+
+`stream(bookId, epNum|chapterId, lang)`.
+
+### WebficScraper
+
+`langList`, `home`, `channel`, `genreList`, `genre`, `search`, `info`,
+`chapterList`, `stream`.
+
+`stream(bookId, chapterNum|chapterId, lang)`.
+
+### DramaboxWrapper
+
+Session: `getToken`, `ping`.
+Feed: `getLatest`, `getTrending`, `getHomepage`, `getForYou`,
+`getRecommendedBooks`, `getRandomDrama`, `getComingSoon`,
+`getPopularSearch`, `getVip`.
+Browse: `getDramaList`, `getCategories`, `getBooksByCategory`,
+`getDubIndo`.
+Detail: `getDramaDetail`, `getDramaDetailV2`, `getRelatedDramas`.
+Chapters: `getChapters`, `getEpisodeDetails`, `getStreamUrl`,
+`batchDownload`.
+Search: `searchDramaIndex`, `searchDrama`, `suggestSearch`,
+`advancedSearch`.
+Video: `decryptUrlVideo`.
+Auth: `login`, `register`.
+Utility: `getConfig`, `clearCache`, `getCacheStats`.
+
+Stream methods accept an episode index or chapterId:
+
+- `getStreamUrl(bookId, episode|chapterId, quality?)` — quality selects a
+  resolution (e.g. 720, 1080); response includes `qualities[]` and
+  `selectedQuality`.
+- `getEpisodeDetails(bookId, episodeIndex|chapterId)`.
+- `batchDownload(bookId, { quality })`.
+
+### WebficWrapper
+
+`ping`, `getCategories`, `getBooksByCategory`, `searchDramaIndex`,
+`getDramaDetailV2`, `stream`, `login`, `register`, `request`.
+
+### MeloloWrapper
+
+`langList`, `ping`, `categories`, `search`, `suggest`, `bookDetail`,
+`directory`, `videoDetail`, `multiVideoDetail`, `videoModel`, `getVideo`.
+
+`getVideo(videoId, contentType?)` is an alias of `videoModel`; each episode
+has its own `vid`.
+
+## Token model
+
+- Dramabox: manual device-impersonation bootstrap (RSA-SHA256), host
+  rotation (`baseUrl` then `alternateBaseUrls`), fallback to the zhadevv
+  Token Generator (`tokenFallbackUrl`).
+- Melolo: no token; ByteDance anti-bot headers (`X-Gorgon` etc.) are
+  native-generated. Static profile + BYOH.
+
+## CLI
+
+```
+zdb <mode> <provider> <command> [args] [flags]
+```
+
+Modes: `web`, `api`. Providers: `dramabox`, `webfic`, `melolo`.
+
+Common flags: `--lang`, `--json`, `--dumb-json`, `--save`, `--timeout`,
+`--retry`, `--proxy`, `--cookie`, `--page`, `--page-size`, `--download`,
+`--quiet`, `--verbose`, `--no-color`.
+
+## Downloader
+
+`new Downloader({ url, dest, chunkSize, proxy })` → `download({ onProgress })`.
+Resumes from `<dest>.part`.
+
+## Link map
+
+- `docs/en/INDEX.md`
+- `docs/en/OVERVIEW.md`
+- `docs/en/INSTALLATION.md`
+- `docs/en/CLI.md`
+- `docs/en/library/1-GLOBAL-FACADE.md`
+- `docs/en/library/2-DRAMABOX-SCRAPER.md`
+- `docs/en/library/3-WEBFIC-SCRAPER.md`
+- `docs/en/library/4-WEBFIC-WRAPPER.md`
+- `docs/en/library/5-DRAMABOX-WRAPPER.md`
+- `docs/en/library/6-MELOLO-WRAPPER.md`
+- `docs/en/library/7-DOWNLOADER.md`
+- `docs/en/commands/WEB.md`
+- `docs/en/commands/API.md`
+- `docs/en/api-integrations/TOKEN-GENERATOR-ZHADEVV.md`
+- `docs/en/providers/INDEX.md`
+- `docs/en/providers/DRAMABOX-SCRAPER/INDEX.md`
+- `docs/en/providers/DRAMABOX-SCRAPER/METHOD.md`
+- `docs/en/providers/DRAMABOX-SCRAPER/METHODS/`
+- `docs/en/providers/DRAMABOX-WRAPPER/INDEX.md`
+- `docs/en/providers/DRAMABOX-WRAPPER/METHOD.md`
+- `docs/en/providers/DRAMABOX-WRAPPER/METHODS/`
+- `docs/en/providers/DRAMABOX-WRAPPER/AUTHENTICATION.md`
+- `docs/en/providers/WEBFIC-SCRAPER/INDEX.md`
+- `docs/en/providers/WEBFIC-SCRAPER/METHOD.md`
+- `docs/en/providers/WEBFIC-SCRAPER/METHODS/`
+- `docs/en/providers/WEBFIC-WRAPPER/INDEX.md`
+- `docs/en/providers/WEBFIC-WRAPPER/METHOD.md`
+- `docs/en/providers/WEBFIC-WRAPPER/METHODS/`
+- `docs/en/providers/MELOLO-WRAPPER/INDEX.md`
+- `docs/en/providers/MELOLO-WRAPPER/METHOD.md`
+- `docs/en/providers/MELOLO-WRAPPER/METHODS/`
+- `docs/en/providers/MELOLO-WRAPPER/AUTHENTICATION.md`
+- `docs/en/shared/CONFIG.md`
+- `docs/en/shared/CACHE.md`
+- `docs/en/shared/DOWNLOADER.md`

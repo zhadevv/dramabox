@@ -95,8 +95,8 @@ async function bootstrapHost({ host, language, device, version, proxy, timeout }
   };
 }
 
-async function vercelFallback({ language, device, proxy }) {
-  const url = config.tokenFallbackUrl || config.vercelTokenUrl;
+async function tokenGeneratorFallback({ language, device, proxy }) {
+  const url = config.tokenFallbackUrl || config.tokenGeneratorUrl;
   if (!url) return null;
   const json = await httpJson(url, {
     method: 'POST',
@@ -109,7 +109,7 @@ async function vercelFallback({ language, device, proxy }) {
     timeout: config.timeout
   });
   if (!json?.success || !json?.data?.token) {
-    throw new ZdError({ code: 'UPSTREAM_ERROR', message: json?.message || 'Vercel token fallback failed' });
+    throw new ZdError({ code: 'UPSTREAM_ERROR', message: json?.message || 'zhadevv token generator fallback failed' });
   }
   return {
     token: json.data.token,
@@ -119,8 +119,8 @@ async function vercelFallback({ language, device, proxy }) {
     instanceId: json.data.instanceId || device.instanceId,
     afid: json.data.afid || device.afid,
     ins: json.data.ins || device.ins,
-    host: 'vercel',
-    source: 'vercel'
+    host: config.baseUrl,
+    source: 'zhadevv'
   };
 }
 
@@ -151,7 +151,7 @@ export async function generateToken({ language = config.defaultLanguage, device:
   }
 
   try {
-    const fallback = await vercelFallback({ language, device, proxy });
+    const fallback = await tokenGeneratorFallback({ language, device, proxy });
     if (fallback) {
       tokenCache.set(cacheKey, fallback, config.tokenCacheTTL);
       return fallback;

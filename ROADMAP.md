@@ -10,8 +10,8 @@ ordered by priority and are subject to change based on feedback.
 | v0.0.1 | Released (initial scraper) |
 | v0.0.2 | Released (rewrite, mobile API, token bootstrap) |
 | v0.0.3 | Released (multi-provider architecture, CLI, downloader, token fallback) |
-| v0.0.4 | Prepared locally (docs overhaul, CI workflows, e2e CLI, crypto-only support) |
-| v0.0.5 | Planned (see below) |
+| v0.0.4 | Released (docs overhaul, CI workflows, e2e CLI, crypto-only support) |
+| v0.0.5 | In development (MeloloWrapper, decryptUrlVideo, docs restructure) |
 
 ---
 
@@ -19,45 +19,33 @@ ordered by priority and are subject to change based on feedback.
 
 ### 1. MeloloWrapper (new provider)
 
-Melolo is a mobile-only app (no public website). Access requires reverse
-engineering the mobile API, in the same way `DramaboxWrapper` was built.
+Melolo is a mobile-only app (no public website). Access relies on a static
+device profile + BYOH headers; no bootstrap token.
 
-#### Phase A — Research (blocking)
+#### Phase A — Research
 
-- [ ] Obtain the latest Melolo APK (mirror) and decompile with jadx.
-- [ ] Identify API base hosts and endpoints (bootstrap, feed, detail,
-      chapters, search, auth).
-- [ ] Extract the signing scheme and key (RSA / HMAC / plain).
-- [ ] Extract the device/header profile (Android + iOS variants).
-- [ ] Check WAF behavior from datacenter vs residential IPs.
-- [ ] Document findings in `docs/en/providers/melolo.md` and
-      `docs/id/providers/melolo.md`.
-
-Deliverable: a research note with verified endpoints, headers, and a
-working token bootstrap.
+- [x] Obtain Melolo APK 5.5.6 and decompile with jadx.
+- [x] Identify API hosts and endpoints (135 endpoints discovered).
+- [x] Extract device/header profile (ByteDance anti-bot headers).
+- [x] Document findings in `docs/{en,id}/providers/MELOLO-WRAPPER/`.
 
 #### Phase B — Implementation
 
-- [ ] Add `src/providers/melolo/` mirroring the `dramabox` structure
-      (constants, endpoints, wrapper, parsers).
-- [ ] Implement `MeloloWrapper` with automatic token bootstrap using the
-      same `core/auth` utilities where possible.
-- [ ] Reuse the proxy + `config.tokenFallbackUrl` fallback pattern.
-- [ ] Register in `src/providers/registry.js` and expose in
-      `src/index.js` + TypeScript definitions.
-- [ ] Add CLI handlers under `zdb api melolo ...` and `zdb web melolo ...`
-      (if a web surface is discovered later).
+- [x] Add `src/providers/melolo/` (constants, endpoints, wrapper).
+- [x] Implement `MeloloWrapper` with static profile + BYOH.
+- [x] Register in `src/providers/registry.js`, expose in `src/index.js` +
+      TypeScript definitions.
+- [x] Add CLI handlers under `zdb api melolo ...`.
 
 #### Phase C — Tests & docs
 
-- [ ] Unit tests for Melolo device profile, signing, and response mapping.
+- [x] Unit tests for MeloloWrapper.
 - [ ] Integration tests for real endpoints (live, guarded).
-- [ ] E2E CLI tests.
-- [ ] README provider table + per-provider docs.
+- [x] README provider table + per-provider docs (+ full docs restructure).
 
 ### 2. Ecosystem hardening
 
-- [ ] Full per-command docs (`docs/en/commands/`, `docs/id/commands/`).
+- [x] Full per-command docs (`docs/{en,id}/commands/`).
 - [ ] Document `config.tokenFallbackUrl` self-hosting in the token
       generator repo.
 - [ ] Improve error taxonomy (dedicated codes for WAF block, invalid

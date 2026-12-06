@@ -1,15 +1,41 @@
-# Indeks Dokumentasi
+# Indeks Dokumentasi (Indonesia)
 
-- [Ikhtisar](OVERVIEW.md)
+## Memulai
+
 - [Instalasi](INSTALLATION.md)
-- [Referensi CLI](CLI.md)
-- Library
-  - [1. DramaboxScraper](library/1-dramabox-scraper.md)
-  - [2. WebficScraper](library/2-webfic-scraper.md)
-  - [3. WebficWrapper](library/3-webfic-wrapper.md)
-  - [4. DramaboxWrapper](library/4-dramabox-wrapper.md)
-  - [5. Fasade global](library/5-global-facade.md)
-  - [Downloader](library/downloader.md)
-- Perintah
-  - [web](commands/web.md)
-  - [api](commands/api.md)
+- [Ikhtisar](OVERVIEW.md)
+- [CLI](CLI.md)
+
+## Panduan library
+
+- [1. Fasade Global](library/1-GLOBAL-FACADE.md)
+- [2. DramaboxScraper](library/2-DRAMABOX-SCRAPER.md)
+- [3. WebficScraper](library/3-WEBFIC-SCRAPER.md)
+- [4. WebficWrapper](library/4-WEBFIC-WRAPPER.md)
+- [5. DramaboxWrapper](library/5-DRAMABOX-WRAPPER.md)
+- [6. MeloloWrapper](library/6-MELOLO-WRAPPER.md)
+- [7. Downloader](library/7-DOWNLOADER.md)
+
+## Perintah CLI
+
+- [Perintah WEB](commands/WEB.md)
+- [Perintah API](commands/API.md)
+
+## Integrasi API
+
+- [Generator Token (oleh zhadevv)](api-integrations/TOKEN-GENERATOR-ZHADEVV.md)
+
+## Provider
+
+- [Indeks provider](providers/INDEX.md)
+- DramaboxScraper — [INDEX](providers/DRAMABOX-SCRAPER/INDEX.md) · [METHOD](providers/DRAMABOX-SCRAPER/METHOD.md) · [METHODS](providers/DRAMABOX-SCRAPER/METHODS/)
+- DramaboxWrapper — [INDEX](providers/DRAMABOX-WRAPPER/INDEX.md) · [METHOD](providers/DRAMABOX-WRAPPER/METHOD.md) · [METHODS](providers/DRAMABOX-WRAPPER/METHODS/) · [AUTH](providers/DRAMABOX-WRAPPER/AUTHENTICATION.md)
+- WebficScraper — [INDEX](providers/WEBFIC-SCRAPER/INDEX.md) · [METHOD](providers/WEBFIC-SCRAPER/METHOD.md) · [METHODS](providers/WEBFIC-SCRAPER/METHODS/)
+- WebficWrapper — [INDEX](providers/WEBFIC-WRAPPER/INDEX.md) · [METHOD](providers/WEBFIC-WRAPPER/METHOD.md) · [METHODS](providers/WEBFIC-WRAPPER/METHODS/)
+- MeloloWrapper — [INDEX](providers/MELOLO-WRAPPER/INDEX.md) · [METHOD](providers/MELOLO-WRAPPER/METHOD.md) · [METHODS](providers/MELOLO-WRAPPER/METHODS/) · [AUTH](providers/MELOLO-WRAPPER/AUTHENTICATION.md)
+
+## Terbagi
+
+- [Config](shared/CONFIG.md)
+- [Cache](shared/CACHE.md)
+- [Downloader](shared/DOWNLOADER.md)

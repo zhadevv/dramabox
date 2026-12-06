@@ -1,46 +1,41 @@
-# Referensi CLI
+# CLI
 
 ```
 zdb <mode> <provider> <command> [args] [flags]
 ```
 
 Mode: `web` (scraper), `api` (wrapper).
-Provider: `dramabox`, `webfic`.
+Provider: `dramabox`, `webfic`, `melolo`.
 
-## zdb web dramabox
+## Contoh
 
-`lang-list`, `home`, `channel <slug>` (`--page`, `--lang`),
-`channel-list`, `genre <id>`, `genre-list`, `search <keyword>`,
-`cast <id>`, `info <bookId>`, `stream <bookId> <ep>`.
+```bash
+zdb web dramabox home --lang=in --json
+zdb web dramabox info 41000109100 --lang=in
+zdb web webfic chapter-list 21000205228 --lang=in
+zdb api dramabox ping --lang=in
+zdb api dramabox search "cinta" --page=1 --lang=in
+zdb api melolo categories
+zdb web dramabox stream 41000109100 1 --download
+```
 
-## zdb web webfic
+## Flag umum
 
-`lang-list`, `home`, `channel`, `genre-list`, `genre <id>`,
-`search <keyword>`, `info <bookId>`, `chapter-list <bookId>`,
-`stream <bookId> <chapter>`.
+| Flag | Makna |
+| --- | --- |
+| `--lang=<code>` | Bahasa (en/in/...) |
+| `--json` / `--dumb-json` | JSON rapi / minified |
+| `--save=<path>` | Tulis output ke file |
+| `--timeout=<ms>` | Timeout request |
+| `--retry=<n>` | Retry |
+| `--proxy=<url>` | Proxy (http/https/socks5) |
+| `--cookie=<str>` | Cookie (mode web) |
+| `--page=<n>` | Halaman |
+| `--page-size=<n>` | Ukuran halaman |
+| `--download` | Unduh hasil stream |
+| `--quiet` / `--verbose` | Logging |
+| `--no-color` | Nonaktifkan ANSI |
+| `--help` / `--version` | Bantuan / versi |
+| `list` / `doctor` | Perintah utilitas |
 
-## zdb api dramabox
-
-Auth: `ping`, `get-token`, `login`, `register`.
-Feed: `latest`, `trending`, `homepage`, `for-you`, `recommended`, `random`,
-`coming-soon`, `popular-search`, `vip`.
-Browse: `list`, `categories`, `category <id>`, `dub-indo`.
-Detail: `detail <bookId>`, `detail-v2 <bookId>`, `related <bookId>`.
-Chapters: `chapters <bookId>`, `episode <bookId> <ep>`,
-`stream-url <bookId> <ep>`, `batch-download <bookId>`.
-Search: `search-index`, `search <keyword>`, `suggest <keyword>`,
-`advanced-search`.
-Utility: `config`, `cache-stats`, `clear-cache`.
-
-## zdb api webfic
-
-`ping`, `login`, `register`, `categories`, `category <id>`,
-`detail-v2 <bookId>`, `search-index`.
-
-## Flag global
-
-`--lang=<code>`, `--json`, `--dumb-json`, `--save=<path>`,
-`--timeout=<ms>`, `--retry=<n>`, `--proxy=<url>`, `--cookie=<str>`,
-`--page=<n>`, `--page-size=<n>`, `--limit=<n>`, `--download`,
-`--quality=<q>`, `--quiet`, `--verbose`, `--no-color`, `--help`,
-`--version`, `list`, `doctor`.
+Lihat `commands/WEB.md` dan `commands/API.md`.

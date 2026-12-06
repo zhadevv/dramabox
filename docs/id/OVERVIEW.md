@@ -1,13 +1,18 @@
 # Ikhtisar
 
-`@zhadev/dramabox` menyediakan empat pola akses konten Dramabox:
+`@zhadev/dramabox` menyediakan lima kelas akses:
 
-1. Scraping web `dramaboxdb.com` (`DramaboxScraper`).
-2. Scraping web `webfic.com` (`WebficScraper`).
-3. Pembungkus API mobile (`DramaboxWrapper`) dengan bootstrap token otomatis.
-4. Pembungkus API JSON WebFic (`WebficWrapper`).
+| Kelas | Sumber | Auth |
+| --- | --- | --- |
+| `DramaboxScraper` | halaman web dramaboxdb.com | tanpa |
+| `WebficScraper` | halaman web webfic.com | tanpa |
+| `DramaboxWrapper` | API mobile sapi | token otomatis |
+| `WebficWrapper` | API JSON webfic | tanpa/belum lengkap |
+| `MeloloWrapper` | API Melolo | profil statis + BYOH |
 
-Semua respons memakai envelope stabil:
+## Envelope respons
+
+Semua method mengembalikan:
 
 ```json
 {
@@ -27,8 +32,21 @@ Semua respons memakai envelope stabil:
 }
 ```
 
+Error mengganti `data` dengan `null` dan mengisi `error`.
+
 ## Strategi token
 
-`DramaboxWrapper` menghasilkan token dengan meniru aplikasi Android. Ia mencoba
-semua host sapi yang dikenal; jika semua gagal, ia fallback ke API token
-Vercel (`vercelTokenUrl`). Kedua jalur mendukung proxy.
+- Dramabox: tiruan perangkat + bootstrap RSA-SHA256, rotasi host, dan
+  fallback otomatis ke Generator Token zhadevv (`config.tokenFallbackUrl`).
+- Melolo: tanpa token bootstrap; header anti-bot ByteDance dihasilkan
+  native. Wrapper mengirim profil perangkat statis dan mengizinkan override
+  header (BYOH).
+
+## Modul
+
+- `src/core/` — config, http, request, auth, cache, errors, base provider.
+- `src/providers/` — dramabox, webfic, melolo + registry.
+- `src/facade/` — `Dramabox` gabungan.
+- `src/downloader/` — downloader range/resume.
+- `src/cli/` — CLI.
+- `src/types/` — definisi TypeScript.

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { MeloloWrapper } from '../../../src/providers/melolo/index.js';
-import { MELOLO_AID, MELOLO_VERSION_CODE, MELOLO_DEVICE_PROFILE, MELOLO_SUPPORTED_LANGUAGES } from '../../../src/providers/melolo/constants.js';
+import { MELOLO_AID, MELOLO_VERSION_CODE, MELOLO_DEVICE_PROFILE, MELOLO_SUPPORTED_LANGUAGES, MELOLO_API_HOST } from '../../../src/providers/melolo/constants.js';
 
 describe('MeloloWrapper', () => {
   const wrapper = new MeloloWrapper({ language: 'en' });
 
   it('uses default static profile', () => {
+    expect(wrapper.host).toBe(MELOLO_API_HOST);
     expect(wrapper.profile.params.aid).toBe(MELOLO_AID);
     expect(wrapper.profile.params.version_code).toBe(MELOLO_VERSION_CODE);
     expect(wrapper.profile.params.language).toBe('en');

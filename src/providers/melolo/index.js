@@ -156,6 +156,10 @@ export class MeloloWrapper extends BaseProvider {
     }
   }
 
+  async getVideo(videoId, contentType = 0) {
+    return this.videoModel(videoId, contentType);
+  }
+
   async videoModel(videoId, contentType = 0) {
     const receivedAt = Date.now();
     if (!videoId) {

@@ -7,7 +7,7 @@
 **Unofficial Dramabox multi-provider library & CLI**
 
 Scrape the official web pages or call the mobile API, with automatic token
-handling, proxy support, and Vercel fallback.
+handling, proxy support, and zhadevv Token Generator fallback.
 
 [![npm version](https://img.shields.io/npm/v/@zhadev/dramabox?style=for-the-badge&color=red)](https://www.npmjs.com/package/@zhadev/dramabox)
 [![npm downloads](https://img.shields.io/npm/dt/@zhadev/dramabox?style=for-the-badge&color=blue)](https://www.npmjs.com/package/@zhadev/dramabox)
@@ -48,7 +48,7 @@ handling, proxy support, and Vercel fallback.
 - **4 access patterns** — web scraping (Dramabox + WebFic) and JSON API
   wrappers, unified behind one envelope.
 - **Automatic token** — impersonates the Android app, rotates all sapi
-  hosts, supports proxies, and falls back to a hosted Vercel token service.
+  hosts, supports proxies, and falls back to a hosted zhadevv Token Generator service.
 - **CLI ready** — `zdb` and `zhadev-dramabox` binaries with web/api modes.
 - **Resumable downloads** — HTTP range chunks, `.part` resume, progress
   events.

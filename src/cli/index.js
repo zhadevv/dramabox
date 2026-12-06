@@ -144,7 +144,7 @@ export async function main(argv) {
       providers: listProvidersShape(),
       defaultLanguage: config.defaultLanguage,
       proxy: config.proxy || null,
-      vercelFallback: config.vercelTokenUrl || null
+      tokenFallback: config.tokenFallbackUrl || config.tokenGeneratorUrl || null
     }, null, 2) + '\n');
     return;
   }

@@ -78,7 +78,7 @@ declare module '@zhadev/dramabox' {
     search(keyword: string, pageNo?: number, lang?: string): Promise<ApiResponse<any>>;
     info(bookId: string | number, lang?: string): Promise<ApiResponse<any>>;
     chapterList(bookId: string | number, pageNo?: number, lang?: string): Promise<ApiResponse<any>>;
-    stream(bookId: string | number, chapterNum: number, lang?: string): Promise<ApiResponse<any>>;
+    stream(bookId: string | number, chapterNum: number | string, lang?: string): Promise<ApiResponse<any>>;
   }
 
   export class DramaboxWrapper {
@@ -102,9 +102,9 @@ declare module '@zhadev/dramabox' {
     getDramaDetailV2(bookId: string | number): Promise<ApiResponse<any>>;
     getRelatedDramas(bookId: string | number): Promise<ApiResponse<any>>;
     getChapters(bookId: string | number): Promise<ApiResponse<any>>;
-    getEpisodeDetails(bookId: string | number, episodeIndex: number): Promise<ApiResponse<any>>;
-    getStreamUrl(bookId: string | number, episode: number): Promise<ApiResponse<any>>;
-    batchDownload(bookId: string | number): Promise<ApiResponse<any>>;
+    getEpisodeDetails(bookId: string | number, episodeIndex: number | string): Promise<ApiResponse<any>>;
+    getStreamUrl(bookId: string | number, episode: number | string, quality?: number | string): Promise<ApiResponse<any>>;
+    batchDownload(bookId: string | number, options?: { quality?: number | string }): Promise<ApiResponse<any>>;
     searchDramaIndex(): Promise<ApiResponse<any>>;
     searchDrama(keyword: string, pageNo?: number, pageSize?: number): Promise<ApiResponse<any>>;
     suggestSearch(keyword: string): Promise<ApiResponse<any>>;
@@ -124,12 +124,14 @@ declare module '@zhadev/dramabox' {
     getBooksByCategory(typeTwoId?: number, pageNo?: number, pageSize?: number): Promise<ApiResponse<any>>;
     searchDramaIndex(): Promise<ApiResponse<any>>;
     getDramaDetailV2(bookId: string): Promise<ApiResponse<any>>;
+    stream(bookId: string | number, chapterId: number | string, lang?: string): Promise<ApiResponse<any>>;
     login(credentials?: object): Promise<ApiResponse<any>>;
     register(payload?: object): Promise<ApiResponse<any>>;
   }
 
   export class MeloloWrapper {
     constructor(options?: ProviderOptions & { headers?: Record<string, any> });
+    langList(): Promise<ApiResponse<string[]>>;
     ping(): Promise<ApiResponse<any>>;
     categories(): Promise<ApiResponse<any>>;
     search(query: string, options?: { offset?: number; limit?: number }): Promise<ApiResponse<any>>;
@@ -139,6 +141,7 @@ declare module '@zhadev/dramabox' {
     videoDetail(seriesId: string | number, contentType?: number): Promise<ApiResponse<any>>;
     multiVideoDetail(seriesIds: Array<string | number>, contentType?: number): Promise<ApiResponse<any>>;
     videoModel(videoId: string | number, contentType?: number): Promise<ApiResponse<any>>;
+    getVideo(videoId: string | number, contentType?: number): Promise<ApiResponse<any>>;
   }
 
   export class Dramabox {

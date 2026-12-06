@@ -354,6 +354,29 @@ export class DramaboxWrapper extends BaseProvider {
     return this._ok({ bookId, total: results.length, results }, { receivedAt });
   }
 
+  _pickVideoPath(cdnList, quality) {
+    const cdn = cdnList?.find((c) => c.isDefault === 1) || cdnList?.[0];
+    const list = cdn?.videoPathList || [];
+    if (!list.length) return { videoPath: undefined, quality: undefined, isDefault: false };
+    let item;
+    if (quality !== undefined && quality !== null && quality !== '') {
+      const wanted = Number(quality);
+      item = list.find((v) => Number(v.quality) === wanted) || list.find((v) => v.isDefault === 1) || list[0];
+    } else {
+      item = list.find((v) => v.isDefault === 1) || list.find((v) => Number(v.quality) === 1080) || list.find((v) => Number(v.quality) === 720) || list[0];
+    }
+    return { videoPath: item?.videoPath, quality: item?.quality, isDefault: item?.isDefault === 1 };
+  }
+
+  _normalizeQualities(chapter) {
+    const cdn = chapter.cdnList?.find((c) => c.isDefault === 1) || chapter.cdnList?.[0];
+    return (cdn?.videoPathList || []).map((v) => ({
+      quality: v.quality,
+      videoPath: v.videoPath,
+      isDefault: v.isDefault === 1
+    }));
+  }
+
   async getChapters(bookId) {
     const receivedAt = Date.now();
     if (!bookId) return this._error({ status: 400, code: 'VALIDATION_ERROR', message: 'Book ID is required', target: 'bookId' });
@@ -365,8 +388,7 @@ export class DramaboxWrapper extends BaseProvider {
       });
       const chapterList = data?.data?.chapterList || [];
       const chapters = chapterList.map((chapter) => {
-        const cdn = chapter.cdnList?.find((c) => c.isDefault === 1) || chapter.cdnList?.[0];
-        const videoPathItem = (cdn?.videoPathList || []).find((v) => v.isDefault === 1) || cdn?.videoPathList?.[0];
+        const picked = this._pickVideoPath(chapter.cdnList);
         return {
           chapterId: chapter.chapterId,
           chapterIndex: chapter.chapterIndex,
@@ -375,7 +397,9 @@ export class DramaboxWrapper extends BaseProvider {
           duration: chapter.duration,
           cover: chapter.cover,
           cdnList: chapter.cdnList,
-          videoPath: videoPathItem?.videoPath,
+          videoPath: picked.videoPath,
+          quality: picked.quality,
+          qualities: this._normalizeQualities(chapter),
           isCharge: chapter.isCharge === 1,
           isLocked: chapter.isCharge === 1
         };
@@ -390,7 +414,9 @@ export class DramaboxWrapper extends BaseProvider {
     const chapters = await this.getChapters(bookId);
     if (!chapters.success) return chapters;
     const receivedAt = Date.now();
-    const chapter = chapters.data.chapters.find((c) => c.chapterIndex === episodeIndex);
+    const chapter = chapters.data.chapters.find(
+      (c) => c.chapterIndex === episodeIndex || c.chapterId === String(episodeIndex)
+    );
     if (!chapter) {
       return this._error({ status: 404, code: 'NOT_FOUND', message: 'Episode not found', target: 'episodeIndex' });
     }
@@ -410,15 +436,19 @@ export class DramaboxWrapper extends BaseProvider {
     }, { receivedAt });
   }
 
-  async getStreamUrl(bookId, episode) {
+  async getStreamUrl(bookId, episode, quality) {
     const receivedAt = Date.now();
     const chapters = await this.getChapters(bookId);
     if (!chapters.success) return chapters;
     const chapter = chapters.data.chapters.find(
-      (c) => c.chapterIndex === episode || c.chapterIndex === Number(episode)
+      (c) => c.chapterIndex === episode || c.chapterIndex === Number(episode) || c.chapterId === String(episode)
     );
     if (!chapter || !chapter.videoPath) {
       return this._error({ status: 404, code: 'NOT_FOUND', message: 'Episode not found or locked', target: 'episode' });
+    }
+    const picked = this._pickVideoPath(chapter.cdnList, quality);
+    if (!picked.videoPath) {
+      return this._error({ status: 404, code: 'NOT_FOUND', message: 'No video path available for episode', target: 'episode' });
     }
     return this._ok({
       status: 'success',
@@ -432,13 +462,18 @@ export class DramaboxWrapper extends BaseProvider {
           indexCode: chapter.chapterIndexStr,
           duration: chapter.duration,
           cover: chapter.cover,
-          video: { mp4: chapter.videoPath, m3u8Url: null }
+          video: {
+            mp4: picked.videoPath,
+            m3u8Url: null,
+            qualities: this._normalizeQualities(chapter),
+            selectedQuality: picked.quality
+          }
         }
       }
     }, { receivedAt });
   }
 
-  async batchDownload(bookId) {
+  async batchDownload(bookId, options = {}) {
     const receivedAt = Date.now();
     try {
       const fetchBatch = async (index, retryCount = 0) => {
@@ -473,16 +508,13 @@ export class DramaboxWrapper extends BaseProvider {
       const episodes = [...uniqueMap.values()]
         .sort((a, b) => (a.chapterIndex || 0) - (b.chapterIndex || 0))
         .map((ch) => {
-          const cdn = ch.cdnList?.find((c) => c.isDefault === 1) || ch.cdnList?.[0];
-          const preferred = cdn?.videoPathList?.find((v) => v.isDefault === 1)
-            || cdn?.videoPathList?.find((v) => v.quality === 1080)
-            || cdn?.videoPathList?.find((v) => v.quality === 720)
-            || cdn?.videoPathList?.[0];
+          const picked = this._pickVideoPath(ch.cdnList, options.quality);
           return {
             chapterId: ch.chapterId,
             chapterIndex: ch.chapterIndex,
             chapterName: ch.chapterName,
-            videoPath: preferred?.videoPath || 'N/A'
+            videoPath: picked.videoPath || 'N/A',
+            quality: picked.quality
           };
         });
       return this._ok({ bookId, totalEpisodes: episodes.length, episodes }, { receivedAt });

@@ -12,7 +12,8 @@ export async function sapiRequest(endpoint, payload = {}, { tokenData, language 
   const timestamp = Date.now();
   const body = JSON.stringify(payload);
   const { sn, tn } = signForRequest({ timestamp, body, tokenData });
-  const host = tokenData.host || config.baseUrl;
+  const rawHost = tokenData.host || config.baseUrl;
+  const host = /^https?:\/\//i.test(rawHost) ? rawHost : config.baseUrl;
   const headers = {
     'content-type': 'application/json; charset=UTF-8',
     'accept-encoding': 'gzip',

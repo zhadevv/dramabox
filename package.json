@@ -1,6 +1,6 @@
 {
   "name": "@zhadev/dramabox",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "description": "Unofficial Dramabox multi-provider library and CLI (web + api + downloader)",
   "type": "module",
   "main": "dist/index.cjs",
@@ -17,7 +17,8 @@
       "import": "./dist/index.mjs",
       "default": "./dist/index.mjs"
     },
-    "./cli": "./dist/cli.js"
+    "./cli": "./dist/cli.js",
+    "./package.json": "./package.json"
   },
   "files": [
     "dist/",

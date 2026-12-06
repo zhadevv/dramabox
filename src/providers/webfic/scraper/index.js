@@ -224,11 +224,14 @@ export class WebficScraper extends BaseProvider {
     const first = await this.chapterList(bookId, 1, lang);
     if (!first.success) return first;
     const ep = Number(chapterNum);
-    let chapter = (first.data.chapters || []).find((c) => c.index === ep);
+    const matchChapter = (chapters) => (chapters || []).find(
+      (c) => c.index === ep || String(c.id) === String(chapterNum)
+    );
+    let chapter = matchChapter(first.data.chapters);
     if (!chapter && first.data.totalPage > 1) {
       for (let page = 2; page <= first.data.totalPage; page++) {
         const next = await this.chapterList(bookId, page, lang);
-        chapter = (next.data?.chapters || []).find((c) => c.index === ep);
+        chapter = matchChapter(next.data?.chapters);
         if (chapter) break;
       }
     }

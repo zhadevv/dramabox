@@ -1,0 +1,88 @@
+# @zhadev/dramabox
+
+> Unofficial Dramabox multi-provider library & CLI. Scrape official web pages
+> or call mobile APIs with automatic token handling, proxy support, and a
+> hosted token-generator fallback. Ships a `zdb` CLI and a resumable range
+> downloader.
+
+Base URL: https://github.com/zhadevv/dramabox/raw/refs/heads/main/
+
+Key facts:
+
+- Package: `@zhadev/dramabox` (npm), MIT, Node >= 18.
+- Five provider classes: `DramaboxScraper`, `WebficScraper`,
+  `DramaboxWrapper`, `WebficWrapper`, `MeloloWrapper`, plus a `Dramabox`
+  facade.
+- Every method returns a stable envelope:
+  `{ success, status, author, data, error, meta }`.
+- Dramabox tokens: device impersonation + RSA-SHA256 bootstrap, host
+  rotation, fallback to the zhadevv Token Generator.
+- Melolo: no token; static device profile with BYOH header overrides.
+- Docs are under `docs/en` (canonical) and `docs/id` (translated mirror).
+  Read `docs/en` only.
+
+## Docs
+
+- [Index](docs/en/INDEX.md): navigate all documentation.
+- [Overview](docs/en/OVERVIEW.md): architecture, envelope, token strategy.
+- [Installation](docs/en/INSTALLATION.md): setup and scripts.
+- [CLI](docs/en/CLI.md): `zdb` reference.
+
+## Library guides
+
+- [1. Global facade](docs/en/library/1-GLOBAL-FACADE.md): `Dramabox`.
+- [2. DramaboxScraper](docs/en/library/2-DRAMABOX-SCRAPER.md).
+- [3. WebficScraper](docs/en/library/3-WEBFIC-SCRAPER.md).
+- [4. WebficWrapper](docs/en/library/4-WEBFIC-WRAPPER.md).
+- [5. DramaboxWrapper](docs/en/library/5-DRAMABOX-WRAPPER.md).
+- [6. MeloloWrapper](docs/en/library/6-MELOLO-WRAPPER.md).
+- [7. Downloader](docs/en/library/7-DOWNLOADER.md).
+
+## CLI commands
+
+- [WEB commands](docs/en/commands/WEB.md).
+- [API commands](docs/en/commands/API.md).
+
+## API integrations
+
+- [zhadevv Token Generator](docs/en/api-integrations/TOKEN-GENERATOR-ZHADEVV.md).
+
+## Providers (reference)
+
+- [Providers index](docs/en/providers/INDEX.md).
+- [DramaboxScraper](docs/en/providers/DRAMABOX-SCRAPER/INDEX.md):
+  method table `METHOD.md`, per-method docs under `METHODS/`.
+- [DramaboxWrapper](docs/en/providers/DRAMABOX-WRAPPER/INDEX.md):
+  method table `METHOD.md`, per-method docs under `METHODS/`,
+  auth `AUTHENTICATION.md`.
+- [WebficScraper](docs/en/providers/WEBFIC-SCRAPER/INDEX.md):
+  method table `METHOD.md`, per-method docs under `METHODS/`.
+- [WebficWrapper](docs/en/providers/WEBFIC-WRAPPER/INDEX.md):
+  method table `METHOD.md`, per-method docs under `METHODS/`.
+- [MeloloWrapper](docs/en/providers/MELOLO-WRAPPER/INDEX.md):
+  method table `METHOD.md`, per-method docs under `METHODS/`,
+  auth `AUTHENTICATION.md`.
+
+## Shared
+
+- [Config](docs/en/shared/CONFIG.md): global config fields.
+- [Cache](docs/en/shared/CACHE.md): TTL cache behavior.
+- [Downloader](docs/en/shared/DOWNLOADER.md): range/resume details.
+
+## Source layout
+
+- `src/core/` — config, http, request, auth, cache, errors, base provider.
+- `src/providers/` — dramabox, webfic, melolo + registry.
+- `src/facade/` — combined `Dramabox`.
+- `src/downloader/` — range/resume downloader.
+- `src/cli/` — CLI.
+- `src/types/` — TypeScript definitions.
+- `tests/` — unit, integration, e2e.
+- `scripts/test-all-providers.mjs` — run every public method live.
+
+## Development
+
+- Build: `npm run build` (ESM/CJS/CLI + types copy).
+- Test: `npm test` (vitest: unit + integration + e2e).
+- Lint: `npm run lint`.
+- Format: `npm run format`.

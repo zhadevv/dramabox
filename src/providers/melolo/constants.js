@@ -18,7 +18,7 @@ export const MELOLO_SUPPORTED_LANGUAGES = [
   'de'
 ];
 
-export const MELOLO_API_HOST = 'https://api.tmtreader.com';
+export const MELOLO_API_HOST = 'https://api31-normal-myb.tmtreader.com';
 export const MELOLO_LOG_HOST = 'https://log.tmtreader.com';
 export const MELOLO_PASSPORT_HOST = 'https://passport.tmtreader.com';
 
